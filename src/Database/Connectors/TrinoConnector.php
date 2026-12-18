@@ -2,11 +2,17 @@
 
 namespace DreamFactory\Core\Trino\Database\Connectors;
 
+use DreamFactory\Core\Utility\ScriptingSetting;
 use Illuminate\Database\Connectors\Connector;
 use Illuminate\Database\Connectors\ConnectorInterface;
 
 class TrinoConnector extends Connector implements ConnectorInterface
 {
+    /**
+     * Location of the Simba Trino ODBC driver on Linux.
+     */
+    const DRIVER_PATH = '/opt/simba/trinoodbc/lib/64/libtrinoodbc_sb64.so';
+
     public function connect(array $config)
     {
         $required = ['username', 'password', 'driver_path', 'host', 'port'];
@@ -16,6 +22,7 @@ class TrinoConnector extends Connector implements ConnectorInterface
                 throw new \InvalidArgumentException("Missing required ODBC config parameter: '$key'");
             }
         }
+        static::checkConfig($config['odbc']);
 
         $dsn      = 'TrinoSimbaODBC';
         $user     = $config['odbc']['username'];
@@ -64,5 +71,20 @@ EOT;
         } catch (\Throwable $e) {
             throw new \RuntimeException("Trino ODBC connection error: " . $e->getMessage(), 0, $e);
         }
+    }
+
+    /**
+     * While all scripting is disabled for this instance, refuses a driver path other than the installed driver, and
+     * host or port values that would change the driver settings.
+     *
+     * @param array $config      ODBC settings: driver_path, host, port
+     * @param bool  $withLookups Whether values may still hold lookup references, as in a configuration being saved
+     *
+     * @throws \DreamFactory\Core\Exceptions\ServiceUnavailableException
+     */
+    public static function checkConfig(array $config, $withLookups = false)
+    {
+        ScriptingSetting::checkOdbcDriver($config['driver_path'] ?? null, static::DRIVER_PATH);
+        ScriptingSetting::checkOdbcValues(['host' => $config['host'] ?? null, 'port' => $config['port'] ?? null], $withLookups);
     }
 }

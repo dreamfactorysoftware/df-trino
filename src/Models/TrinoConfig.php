@@ -3,6 +3,7 @@
 namespace DreamFactory\Core\Trino\Models;
 
 use DreamFactory\Core\Models\BaseServiceConfigModel;
+use DreamFactory\Core\Trino\Database\Connectors\TrinoConnector;
 use Illuminate\Support\Arr;
 
 /**
@@ -33,6 +34,16 @@ class TrinoConfig extends BaseServiceConfigModel
     protected $casts = [
         'service_id' => 'integer',
     ];
+
+    /**
+     * {@inheritdoc}
+     */
+    public function validate($data, $throwException = true)
+    {
+        TrinoConnector::checkConfig($this->getAttributes(), true);
+
+        return parent::validate($data, $throwException);
+    }
 
     /**
      * @param array $schema
