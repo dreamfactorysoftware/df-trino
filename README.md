@@ -1,6 +1,14 @@
 # df-trino
 DreamFactory Trino support.
 
+### Turning off all scripting
+
+With `DF_SCRIPTING_DISABLE=all` (or `true`, `1`, `yes`, `on`), the ODBC driver path must be the installed Simba driver
+(`/opt/simba/trinoodbc/lib/64/libtrinoodbc_sb64.so`) or the name of a driver registered with the ODBC driver manager,
+and host and port must not contain `;`, `{`, `}` or line breaks. This is checked when the configuration is saved and
+when the service connects, and answers 503. With the setting unset, or naming only some engines, the service works as
+before.
+
 ### Available Guides
 
 - [Enabling Simba Trino ODBC for Linux Installers](https://github.com/dreamfactorysoftware/dreamfactory/blob/develop/installers/README.markdown#enabling-simba-trino-odbc)
